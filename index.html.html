@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b3b">
+<title>FRESHTAG VN | Phân tích màu nhãn</title>
+<style>
+:root{--ink:#173b3a;--muted:#607775;--bg:#f3f7f5;--card:#fff;--line:#dce8e3;--accent:#187b68;--soft:#e6f3ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(125deg,#123b3b,#176b5c);color:white;padding:25px 18px 30px}
+.wrap{max-width:980px;margin:auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:.08em;font-size:1.2rem}.tag{font-size:.72rem;border:1px solid #ffffff66;padding:4px 9px;border-radius:99px}
+h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.13;margin:25px 0 9px;max-width:680px}header p{color:#d4e8e2;margin:0;max-width:650px}
+main{padding:22px 0 42px}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 18px #163e3510;margin-bottom:16px}
+h2{font-size:1.08rem;margin:0 0 12px}.hint{color:var(--muted);font-size:.9rem;margin:0 0 13px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+button,.filebtn{border:0;border-radius:11px;background:var(--accent);color:white;padding:11px 15px;font-weight:700;font-size:.92rem;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+button.secondary,.filebtn.secondary{background:var(--soft);color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}input[type=text]{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;margin:5px 0 12px}
+.preview{width:100%;max-height:340px;object-fit:contain;background:#eef3f0;border:1px dashed #bfd1c9;border-radius:13px;display:block}
+canvas#work{display:none}.swatch{height:86px;border-radius:12px;border:1px solid #d7e0dc;background:#eee}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.metric{background:#f4f8f6;padding:12px;border-radius:12px;min-width:0}.metric small{display:block;color:var(--muted)}.metric strong{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.status{padding:12px;border-radius:12px;background:#f3f7f5;color:var(--muted);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:650}
+.tablewrap{overflow-x:auto}.dot{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:middle;border:1px solid #0002}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:10px 16px 28px}
+.note{font-size:.84rem;color:#765b24;background:#fff7e4;border:1px solid #f0dfb6;padding:12px;border-radius:12px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.card{padding:15px}.metrics{gap:6px}.metric{padding:9px}.metric strong{font-size:1rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="brand">FRESHTAG VN</div><div class="tag">BẢN THỬ NGHIỆM</div></div>
+  <h1>Đọc màu nhãn cảm biến bằng điện thoại</h1>
+  <p>Công cụ ghi nhận màu RGB và theo dõi sự thay đổi màu của nhãn anthocyanin trong nghiên cứu.</p>
+</div></header>
+<main class="wrap">
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h2>1. Chọn ảnh nhãn cảm biến</h2>
+        <p class="hint">Chụp ảnh bằng camera hoặc tải ảnh có sẵn. Đặt nhãn trên nền sáng, ánh sáng đều và tránh bóng đổ.</p>
+        <div class="actions">
+          <label class="filebtn" for="camera">📷 Chụp ảnh</label>
+          <input id="camera" type="file" accept="image/*" capture="environment">
+          <label class="filebtn secondary" for="upload">Tải ảnh lên</label>
+          <input id="upload" type="file" accept="image/*">
+        </div>
+        <img id="preview" class="preview" alt="Ảnh nhãn sẽ hiển thị tại đây" hidden>
+        <div id="empty" class="status">Chưa có ảnh. Hãy chụp hoặc chọn một ảnh để bắt đầu.</div>
+        <canvas id="work"></canvas>
+        <label for="sampleName"><strong>Mã mẫu / tên mẫu</strong></label>
+        <input id="sampleName" type="text" placeholder="Ví dụ: TOM-01">
+        <div class="actions"><button id="analyze" disabled>Phân tích màu ở tâm ảnh</button></div>
+        <p class="hint">Bản thử nghiệm lấy màu tại điểm chính giữa ảnh. Hãy căn tâm ảnh vào vùng nhãn có màu đồng nhất.</p>
+      </div>
+      <div class="card">
+        <h2>2. Kết quả phân tích</h2>
+        <div class="swatch" id="swatch"></div>
+        <div class="metrics" style="margin-top:10px">
+          <div class="metric"><small>Đỏ (R)</small><strong id="r">—</strong></div>
+          <div class="metric"><small>Xanh lá (G)</small><strong id="g">—</strong></div>
+          <div class="metric"><small>Xanh dương (B)</small><strong id="b">—</strong></div>
+        </div>
+        <p class="hint" style="margin-top:10px">Mã màu HEX: <strong id="hex">—</strong></p>
+        <div class="actions"><button id="save" disabled>Lưu kết quả</button></div>
+        <div id="message" class="status" aria-live="polite">Kết quả sẽ xuất hiện sau khi phân tích ảnh.</div>
+      </div>
+    </section>
+    <section>
+      <div class="card">
+        <h2>3. Lịch sử đo</h2>
+        <p class="hint">Dữ liệu được lưu trong trình duyệt trên thiết bị này.</p>
+        <div class="actions">
+          <button class="secondary" id="export">Xuất CSV</button>
+          <button class="secondary" id="clear">Xóa lịch sử</button>
+        </div>
+        <div class="tablewrap">
+          <table><thead><tr><th>Mẫu</th><th>Thời gian</th><th>RGB</th><th>Màu</th></tr></thead><tbody id="history"><tr><td colspan="4">Chưa có dữ liệu.</td></tr></tbody></table>
+        </div>
+      </div>
+      <div class="card">
+        <h2>4. Hướng dẫn đo ổn định</h2>
+        <ol class="hint" style="padding-left:20px">
+          <li>Dùng cùng một nguồn sáng và nền chụp.</li>
+          <li>Giữ khoảng cách, góc chụp và vị trí nhãn tương tự nhau.</li>
+          <li>Tránh bật/tắt đèn hoặc dùng đèn màu giữa các lần đo.</li>
+          <li>Đặt tâm ảnh vào vùng màu đồng nhất của nhãn.</li>
+          <li>Lưu mã mẫu và thời điểm để so sánh các lần đo.</li>
+        </ol>
+        <div class="note"><strong>Lưu ý khoa học:</strong> RGB phụ thuộc camera và ánh sáng. Website này chỉ ghi nhận màu ảnh, chưa tự kết luận độ tươi hay độ an toàn của thủy sản. Cần hiệu chuẩn theo từng loại thủy sản và đối chiếu bằng phương pháp phòng thí nghiệm phù hợp, ví dụ TVB-N.</div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>FRESHTAG VN • Công cụ nghiên cứu thử nghiệm • Dữ liệu lưu cục bộ trên thiết bị</footer>
+<script>
+const $=id=>document.getElementById(id);
+let imageReady=false, current=null, records=[];
+try{records=JSON.parse(localStorage.getItem('freshtag_records')||'[]')}catch(e){records=[]}
+function renderHistory(){
+ const body=$('history');
+ if(!records.length){body.innerHTML='<tr><td colspan="4">Chưa có dữ liệu.</td></tr>';return}
+ body.innerHTML=records.slice().reverse().map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.time)}</td><td>${x.r}, ${x.g}, ${x.b}</td><td><span class="dot" style="background:${x.hex}"></span> ${x.hex}</td></tr>`).join('');
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadFile(file){
+ if(!file)return;
+ if(!file.type.startsWith('image/')){$('message').textContent='Vui lòng chọn tệp hình ảnh.';return}
+ const url=URL.createObjectURL(file), img=$('preview');
+ img.onload=()=>{imageReady=true;$('analyze').disabled=false;$('empty').hidden=true;img.hidden=false;$('message').textContent='Đã tải ảnh. Căn vùng nhãn vào tâm ảnh rồi nhấn Phân tích.';URL.revokeObjectURL(url)};
+ img.onerror=()=>{$('message').textContent='Không thể đọc ảnh này.';URL.revokeObjectURL(url)};
+ img.src=url;
+}
+$('camera').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('upload').addEventListener('change',e=>loadFile(e.target.files[0]));
+$('analyze').addEventListener('click',()=>{
+ if(!imageReady)return;
+ const img=$('preview'), canvas=$('work'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+ const side= Math.min(img.naturalWidth,img.naturalHeight);
+ canvas.width=side;canvas.height=side;
+ ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,side,side);
+ const x=Math.floor(side/2),y=Math.floor(side/2);
+ const d=ctx.getImageData(x,y,1,1).data;
+ const [r,g,b]=[d[0],d[1],d[2]], hex='#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+ current={r,g,b,hex};
+ $('r').textContent=r;$('g').textContent=g;$('b').textContent=b;$('hex').textContent=hex;
+ $('swatch').style.background=hex;$('save').disabled=false;
+ $('message').textContent='Đã đọc màu tại tâm ảnh. Kiểm tra xem điểm lấy mẫu có nằm trên vùng nhãn hay không.';
+});
+$('save').addEventListener('click',()=>{
+ if(!current)return;
+ const now=new Date();
+ records.push({name:$('sampleName').value.trim()||'Chưa đặt tên',time:now.toLocaleString('vi-VN'),iso:now.toISOString(),...current});
+ try{localStorage.setItem('freshtag_records',JSON.stringify(records));renderHistory();$('message').textContent='Đã lưu kết quả trên thiết bị này.'}
+ catch(e){$('message').textContent='Không thể lưu dữ liệu. Có thể bộ nhớ trình duyệt đã đầy.'}
+});
+$('export').addEventListener('click',()=>{
+ if(!records.length){$('message').textContent='Chưa có dữ liệu để xuất.';return}
+ const rows=[['Mau','Thoi_gian','R','G','B','HEX'],...records.map(x=>[x.name,x.time,x.r,x.g,x.b,x.hex])];
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+ a.href=url;a.download='freshtag-du-lieu.csv';a.click();URL.revokeObjectURL(url);
+});
+$('clear').addEventListener('click',()=>{
+ if(!confirm('Bạn có chắc muốn xóa toàn bộ lịch sử đo trên thiết bị này?'))return;
+ records=[];localStorage.removeItem('freshtag_records');renderHistory();$('message').textContent='Đã xóa lịch sử đo.';
+});
+renderHistory();
+</script>
+</body>
+</html>
